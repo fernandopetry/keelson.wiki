@@ -117,6 +117,15 @@ O keelson **não finge** que verificou. A pendência vem com a causa nomeada:
 Uma entrega com handoff aberto é **parcial** até o handoff ser fechado — isso é
 intencional.
 
+### A verificação de tela parou com "trabalho concorrente"
+
+Antes de confiar no que a tela mostra, a verificação confere que ninguém está
+escrevendo no código durante o exercício: ela captura o estado do repositório ao
+começar e ao terminar. Se um arquivo do que estava sendo verificado mudou no meio, o
+resultado não vale para commit nenhum — em vez de fingir verde, o gate para e reporta
+parcial. Espere quem estava escrevendo terminar (ou pause a outra sessão) e rode a
+verificação de novo.
+
 ### O validator marcou ERROR e travou a promoção
 
 `ERROR` bloqueia mesmo: SPEC/PLAN não vai a `Approved`, TASK vira `Blocked`. Ou você
@@ -204,6 +213,17 @@ Leia o **brief** (`<docsRoot>/<slug>/briefs/BRIEF-NNN.md`): é contra ele que o 
 entrega. Se a interpretação do PO estava torta, é aí que se corrige — a correção reemite o
 brief. A janela de veto existe justamente para isso; se você não estava olhando na hora,
 corrija e reemita.
+
+### Pedi um ajuste simples e o keelson pediu revisão de SPEC
+
+Antes de mudar um valor padrão ou um comportamento, o modo avulso procura esse valor
+nos documentos vivos da capacidade (SPEC e PLAN). Se ele aparece como **mitigação de um
+risco** — por exemplo, uma caixa que nasce desmarcada porque a especificação decidiu
+proteger quem usa computador compartilhado — ele não é preferência de interface: é um
+controle. Mudá-lo exige atualizar a especificação junto (requisito, critério e risco no
+mesmo commit), com o risco restante aceito por quem decide. Se a queixa era "ninguém
+usa a opção", o conserto costuma ser de percepção (posição, moldura, texto) — isso não
+custa risco nenhum e não mexe em documento.
 
 ### O ciclo fez perguntas demais / de menos
 
