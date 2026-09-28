@@ -45,7 +45,7 @@ separados por vírgula** ou a palavra **`nenhuma`**:
 |---|---|---|
 | `spec-ref` | PLAN → SPEC | `**SPEC referenciada**:` |
 | `plan-covers` | PLAN → FR\|NFR | bullets de `FRs cobertos` / `NFRs cobertos` |
-| `comp-realiza` | COMP → FR\|NFR | `**Realiza**:` do bloco COMP — **única** fonte do mapeamento FR ↔ componente (4.409: a tabela §7 deixou de existir; quando presente no acervo, é ignorada) |
+| `comp-realiza` | COMP → FR\|NFR | `**Realiza**:` do bloco COMP — **única** fonte do mapeamento FR ↔ componente (tabela §7 presente no acervo é ignorada — 4.409) |
 | `comp-dep` | COMP → COMP | `**Dependências**:` do bloco COMP |
 | `belongs-to` | TASK → PLAN | `**Pertence a**:` |
 | `realiza` | TASK → FR | `**Realiza (FRs)**:` |
@@ -101,16 +101,16 @@ ponta a ponta, e o validator decide com os próprios olhos (cobertura mista, §5
 | `ac-sem-task` | AC de FR coberto sem `covers-ac` de TASK do PLAN | ERROR · carência |
 | `realiza-fora-cobertura` | TASK realiza FR que o PLAN dela não cobre | ERROR |
 | `feat-divergente` | `declares-feat` ≠ conjunto derivado (`realiza` × `feat-of`), ou primária fora dele — só roda quando o conjunto derivado é não-vazio (campo presente com SPEC sem FEATs é matéria do validator, WARNING+auto-fix) | ERROR |
-| `comp-realiza-fora-cobertura` | COMP realiza FR/NFR que o PLAN dele não cobre (`comp-realiza` fora de `plan-covers`) — ex-`fr-mapeado-fora-cobertura`, reescrito sobre `Realiza` (4.409) | ERROR |
+| `comp-realiza-fora-cobertura` | COMP realiza FR/NFR que o PLAN dele não cobre (`comp-realiza` fora de `plan-covers`) (4.409) | ERROR |
 | `fr-sem-comp` | FR coberto pelo PLAN sem nenhum COMP dele que o realize (`Realiza`) | ERROR · carência |
 | `comp-sem-fr` | COMP sem `**Realiza**` preenchido (nenhuma aresta `comp-realiza`) | WARNING |
 | `dep-bloqueia-assimetrica` | A depende de B sem B bloquear A (ou vice-versa) — suprimido quando quem deveria declarar é TASK `Done` de outro PLAN (reeditar artefato entregue seria pior que a assimetria) | WARNING |
-| `index-desatualizado` | checklist `### Wave N` do `TASK-MMM-INDEX.md` diverge do computado (TASK inexistente ou wave divergente) — best-effort; as tabelas de cobertura deixaram de ser escritas (4.409) e saem de `--format=tables` | WARNING |
+| `index-desatualizado` | checklist `### Wave N` do `TASK-MMM-INDEX.md` diverge do computado (TASK inexistente ou wave divergente) — best-effort; as tabelas de cobertura saem de `--format=tables` (4.409) | WARNING |
 | `brief-sem-criterio` | brief avulso sem heading `## Critério de aceite` (forma do esqueleto — decisão 4.86) | WARNING |
 | `task-ancora-dupla` | TASK com `Pertence a` **e** `Brief` preenchidos (âncora é exclusiva) | ERROR |
 | `feat-sem-verificacao` | FEAT com 1+ TASK declarante, **todas Done**, sem linha `**Verificação (gate 9)**:` sob o heading na SPEC (recorte do gate 9 por FEAT — decisão 4.90). A linha é livre no conteúdo (data e como, ou `n/a — motivo`); a **presença** é o declarado. SPEC `Status: Done` (ciclo fechado antes da 4.90) → `WARNING [legacy]`. TASK não-parseável sem status derruba o "todas Done" e o check silencia — degrada na direção segura, nunca inventa ERROR | ERROR · carência |
 | `metrica-sem-veredito` | SPEC com `**Fonte de medição**:` na §1.3 (regime da 4.99), **≥1 PLAN `Done`** que a referencia (`spec-ref`) e sem linha `**Veredito de métrica**:` — o loop measure-learn está aberto. SPEC sem a linha de fonte fica **fora** (acervo pré-4.99 não gera ruído; sem lógica de data). 1º check `INFO` do catálogo: lembrete vivo até o veredito, nunca muda o exit code | INFO |
-| `status-vs-closure` | TASK com closure preenchida (`**Data conclusão**:` ou `**Commit SHA**:` não-vazios sob `## Histórico de execução`) e `Status:` do cabeçalho ≠ `Done` — a closure encheu o histórico e esqueceu o campo que todo mundo lê (caso real: 5 TASKs erradas por 7 waves, só o sync do tracker viu — decisão 4.131). WARNING, nunca ERROR: TASK no meio da própria closure é estado transitório legítimo | WARNING |
+| `status-vs-closure` | TASK com closure preenchida (`**Data conclusão**:` ou `**Commit SHA**:` não-vazios sob `## Histórico de execução`) e `Status:` do cabeçalho ≠ `Done` — a closure encheu o histórico e esqueceu o campo que todo mundo lê (decisão 4.131). WARNING, nunca ERROR: TASK no meio da própria closure é estado transitório legítimo | WARNING |
 
 `ref-quebrada` cobre também a âncora avulsa (TASK com `**Brief**:` apontando BRIEF
 inexistente no slug) — não é check novo, é o genérico sobre `task-brief`. TASK sem
@@ -146,7 +146,7 @@ scripts/graph.sh <dir-do-slug> [--check] [--stage=plan|tasks] [--format=tsv|merm
   agregada do slug (total na SPEC · cobertos por PLANs anteriores · por este · gap),
   mapeamento FR → componente (de `Realiza`, com os ACs de `(cobre …)`), cobertura de
   FRs e ACs por TASK, cobertura por funcionalidade (só com FEATs) e status agregado.
-  É o que PLAN e TASK-MMM-INDEX **deixaram de escrever** — o artefato afirma
+  É o derivado que PLAN e TASK-MMM-INDEX **não escrevem** — o artefato afirma
   (`FRs cobertos`, `Realiza`, `Wave`), o grafo calcula. Convenção de "PLAN anterior":
   MMM menor sobre a mesma SPEC. `--plan MMM` restringe a um PLAN. Determinístico
   (IDs ordenados); imprime, nunca escreve — não existe cópia a divergir, logo não
@@ -177,15 +177,13 @@ Quando o `--check` acusa ERROR logo após a geração de artefatos (Etapa 5 do
    âncora que falhou ou casou ambígua, com o motivo. `modo: edits` aplicado por `Write`
    integral sem motivo é report fora do contrato: o invocador registra a divergência no
    ledger (`pendencia`, lição candidata de processo — Etapa 4.5 do `/keelson:auto`) e
-   **não** re-despacha por isso (o artefato está correto; o que se perdeu foi o custo —
-   caso real de campo: 20 ajustes localizados aplicados por reescrita integral de 39KB,
-   106k tokens de saída e 17,7 min de janela; 2 de 3 TASKs do mesmo ciclo idem). E a 4.309 governa o **modo de aplicar** um pacote, nunca o número
+   **não** re-despacha por isso (o artefato está correto; o que se perdeu foi o custo — 4.349). E a 4.309 governa o **modo de aplicar** um pacote, nunca o número
    de voltas — a consolidação da 4.116 (uma rodada, uma volta) permanece intacta:
    correção pingada continua defeito, por mais barata que a volta tenha ficado.
 2. **Correção é aguardada**: o re-despacho é síncrono do ponto de vista do fluxo — a main
    session espera o retorno e re-roda o script ela mesma. Agent em background + polling
-   de filesystem é anti-padrão (caso real: ~14 min de `sleep`-loop para um delta; régua
-   geral de espera de subagent: `sdd-conventions.md` — 4.118). A preservação de arestas
+   de filesystem é anti-padrão (régua geral de espera de subagent: `sdd-conventions.md` —
+   4.118). A preservação de arestas
    do **arquivo depois do pacote** (4.117) também se **prova**, não se presume — nos
    **dois** modos de aplicação da 4.309 (lote de `Edit`s ou `Write` integral):
    `scripts/edge-diff.sh <arquivo> [--base <ref>]` compara os campos de aresta e os ACs
