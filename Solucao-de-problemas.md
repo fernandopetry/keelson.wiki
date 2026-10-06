@@ -186,6 +186,15 @@ arquivos rastreados e palavra inteira (sem casar `removeX` quando o alvo é `mov
 aponte a subárvore (`backend/src`). É WARNING; o `task-validator` escala quando o
 critério é de ausência.
 
+### O lint acusou "git diff contra a branch default com esperado vazio" num critério
+
+Um critério de ausência ("esta TASK não tocou `src/Legacy/`") usa `git diff main...HEAD`
+e espera saída vazia. Numa branch de feature esse intervalo inclui tudo que as waves
+anteriores já mudaram, então a saída nunca fica vazia e o critério reprova a implementação
+certa. O intervalo responde "a branch nunca tocou isso", não "esta TASK não tocou isso".
+Ancore na base da TASK: `git diff <SHA do commit-pai>..HEAD -- <caminho>`. É WARNING; o
+`task-validator` escala quando a TASK está em wave 2 ou posterior.
+
 ### O validator acusou "comando contradiz critério" numa TASK
 
 O lint achou, na mesma TASK, um comando de verificação usando `--group <tag>` e outra
@@ -538,11 +547,13 @@ demanda segue seu próprio ciclo.
 ### Uma mudança pequena está levando horas em rodadas de review
 
 O sintoma: reviewer acha algo, developer corrige, a correção reabre os gates, e as
-últimas rodadas discutem só comentários — que o próprio processo gerou. Desde a decisão
-4.88 isso tem régua de **convergência**: re-review é sobre o **delta** da correção
-(nunca o diff inteiro de novo), um gate que reprova duas vezes **escala para você** com
-proposta em vez de rodar uma 3ª vez sozinho, e correção que só muda comentário/doc não
-reabre os gates de comportamento. Se uma sessão entrar nesse loop mesmo assim, mande
+últimas rodadas discutem só comentários — que o próprio processo gerou. Isso tem régua
+de **convergência**: re-review é sobre o **delta** da correção (nunca o diff inteiro de
+novo); um gate que reprova duas vezes **escala para você** em vez de seguir sozinho — e,
+quando o revisor já nomeou a correção (arquivo, mudança e o teste que a prova), a sessão
+aplica essa correção uma única vez e entrega o resultado pronto: você confirma ou manda
+reverter o commit, em vez de escolher entre consertar e deixar o defeito no código; e
+correção que só muda comentário/doc não reabre os gates de comportamento. Se uma sessão entrar nesse loop mesmo assim, mande
 parar e fechar declarando o estado dos gates — e rode `/keelson:postmortem`: a mensagem
 ao mantenedor é o caminho de correção do processo.
 
