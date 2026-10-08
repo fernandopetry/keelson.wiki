@@ -281,6 +281,26 @@ enquanto houver tarefa em voo, mandando colher o resultado no mesmo turno. Se vo
 sintoma numa versão anterior, é isso; se vê ainda hoje, o comando despachou algo em segundo
 plano fora do ciclo formal — relate.
 
+### O revezamento do `auto-epic` parou antes da última fatia
+
+`/keelson:auto-epic <slug> status` diz o motivo em uma linha. `fatia N não avançou`
+significa que a sessão daquela fatia encerrou sem marcar a fila como entregue — por
+desenho, quando algo exigia você: uma pendência que a próxima fatia consumiria, um conflito
+ao sincronizar a branch com a main, a base da branch fora da default, ou uma decisão de
+última instância. O detalhe está no relatório da fatia em
+`thoughts/local/epic-run/<slug>/RESUMO.md` e no estado de execução que a sessão fechou.
+O próprio `status`, parado, mostra o fim desse relatório. Rode `/keelson:auto-epic <slug>`
+de novo: se a fatia parou esperando uma decisão sua (`aguarda-diretor`), ele mostra a
+pergunta e roda o `/keelson:continue` com você presente antes de relançar; se parou por
+outro motivo, o revezamento a retoma. `falhou N vezes por infraestrutura` é rede ou API
+fora do ar: o `stderr` da fatia diz qual; relance quando a causa passar. `morto — driver
+sumiu sem registrar fim` é o processo encerrado por fora (máquina reiniciada, `kill`); a
+fatia em curso fica como qualquer sessão que caiu e o mesmo comando a retoma.
+`posse-incerta` significa que a sessão que conduzia a fatia foi tocada há menos de vinte
+minutos e pode estar viva: espere, ou confirme que ela morreu quando o comando perguntar.
+Se o pré-voo recusou lançar (`estratégia por-fatia`, `árvore suja`, `thoughts/ não está
+no .gitignore`), o motivo diz o que resolver — nada disso se contorna.
+
 ### A sessão morreu no meio da suíte e a retomada disse "nada a fazer"
 
 Duas causas conhecidas. Uma rodada longa em primeiro plano sem teto pode morrer com a
