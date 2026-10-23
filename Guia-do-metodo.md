@@ -337,6 +337,41 @@ novo (decisão 4.465).
 
 Detalhe completo: `commands/auto-epic.md`.
 
+### 3.31 `/keelson:verify-handoff` — fechar o gate de tela remoto (humano-only)
+
+A outra ponta do handoff: uma entrega feita em ambiente sem tela deixou `HANDOFF-*.md`
+`Pendente` no slug, e este comando o fecha onde a app sobe de verdade — a **mesa principal**
+(`<root>`), nunca um worktree linkado. Pré-checks param tudo antes de agir (`<root>` limpo e
+sem trabalho de outra sessão, branch salva no remoto, alvo resolvido — sem argumento, a lista
+de pendentes vem de `scripts/handoff-scan.sh` e você escolhe); depois consolida a branch no
+`<root>`, sobe o ambiente pelo método do projeto, exercita cada item do roteiro pela skill
+`screen-verify` e grava o veredito no handoff. Fecha o gate e **para**: não faz merge nem
+deploy — aponta para o `/keelson:integrate`, que também pode encadeá-lo quando encontra
+handoff pendente. `--dry-run` imprime alvo e plano; `--keep-worktree` preserva o worktree da
+branch (checkout detached).
+
+Detalhe completo (flags, fluxo, regras): `commands/verify-handoff.md`.
+
+### 3.32 `/keelson:deploy` — fila do merge a partir do board Jira (humano-only)
+
+Monta a fila do `/keelson:merge` a partir da **coluna de deploy** do board Jira e a
+mescla **pelo contrato dele** (`commands/merge.md`, Etapas 0–7, executado uma vez com a
+fila inteira — um comando humano-only não invoca outro; ele lê o contrato). Decide só
+**quais branches entram**: a coluna é a linha `Fila de merge` da seção Etapas/Colunas do
+mapa do projeto (status por ID; `--status=` sobrepõe), o projeto é `jira.projectKey` da
+ficha (posicional sobrepõe), issue com flag de impedimento — própria ou herdada de
+épico-pai flagado (`parent`, ou `Epic Link` em instância clássica) — fica fora e listada,
+e cada key casa com a branch pelo padrão `git.branchNaming` da ficha (`tracker-key` →
+`feat/<KEY>-…` ancorado na key; `slug`/ausente → nome exato `<KEY>`, convenção externa).
+Issue sem branch ou ambígua é reportada à parte, sem abortar o lote. Destino é a branch
+corrente, salvo `--into=`. **Aqui o conector Jira é obrigatório** — exceção declarada no
+§0 do protocolo (4.488): indisponível, ou `jira.enabled: false`, → erro claro e fim.
+Leitura pontual, nunca cria/transiciona card; fila vazia reporta "nada a mesclar" e para.
+O nome fala da coluna do board: push, PR, merge remoto e o deploy de fato continuam
+humanos (exceção declarada no `sdd-conventions.md`, 4.488).
+
+Detalhe completo (flags, etapas, output, gotchas): `commands/deploy.md`.
+
 ## 4. Skills
 
 Skills não geram artefatos novos — validam ou consultam. As três validators rodam **automaticamente** ao final do comando correspondente, mas podem ser invocadas sob demanda ("valide a SPEC-002", "lint no PLAN-001").
