@@ -81,7 +81,9 @@ slug, o comando para e lista os candidatos em vez de escolher um.
 ### Quem promove um artefato para `Approved` ou `Done`?
 
 Nunca o validator (ele só bloqueia errors). No ciclo com brief, quem promove é o PO pelo
-veredito registrado; no fluxo avulso e no `/keelson:guided`, é você.
+veredito registrado; no fluxo avulso e no `/keelson:guided`, é você. O passo final para
+`Done` é sempre seu: quando um PLAN termina — ou todos os PLANs de uma SPEC — o INDEX
+passa a mostrar `Done (sugerido)` e você promove o cabeçalho ao concluir o merge.
 
 ### A estimativa disse que é pequena. Posso pular o ciclo?
 
@@ -381,6 +383,33 @@ completa está no [Contrato do grafo](Contrato-do-grafo).
 Pelo relatório de fecho, que é montado a partir de um **ledger** escrito enquanto os
 eventos acontecem — não de memória no fim. Gate sem evento registrado **não** vira
 "aprovado": vira lacuna nomeada. Perdeu o relatório? `/keelson:report [slug]`.
+
+### O histórico do que o time fez fica guardado em algum lugar?
+
+Fica. O ledger em si é rascunho de sessão e mora em `thoughts/`, fora do git. Mas, ao
+fechar cada entrega, o keelson grava um resumo dele em `<docsRoot>/_meta/telemetry/` —
+um arquivo de texto pequeno por relatório, uma linha por evento — e o commita junto, num
+commit separado (`chore(keelson): telemetry`). É esse histórico que alimenta um painel:
+quantos gates reprovaram, quantas vezes você precisou intervir, quanto tempo levou cada
+etapa.
+
+O arquivo traz o texto curto de cada evento, o que pode incluir o resumo de um achado
+de revisão. Valores com cara de credencial são trocados por `[redigido]` antes de
+gravar. Se o repositório é público ou você prefere não versionar isso, desligue com
+`telemetry.export: false` na [Ficha do projeto](Ficha-do-projeto).
+
+Você não precisa lembrar de nada: cada fecho leva junto o que sessões anteriores
+deixaram sem exportar.
+
+Na mesma pasta aparecem mais dois tipos de arquivo. O que termina em `.custo.tsv` guarda
+quanto contexto cada papel do time consumiu naquele ciclo. O que termina em
+`--abandonada.tsv` é a foto de uma sessão que parou há um dia ou mais sem gerar
+relatório: o trabalho dela entra no histórico mesmo assim. A sessão continua lá — se
+você rodar `/keelson:report` nela depois, o relatório sai normalmente e a foto é
+substituída pelo arquivo definitivo.
+
+Usou `/keelson:report` em vez do ciclo automático? Ele gera o arquivo mas não commita —
+ao terminar, avisa quais arquivos estão esperando o seu commit.
 
 ### Um checklist de segurança pede OWASP, NIST, MITRE, PTES… O keelson cobre?
 
