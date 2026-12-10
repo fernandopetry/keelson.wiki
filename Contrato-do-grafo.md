@@ -29,6 +29,8 @@ separados por vírgula** ou a palavra **`nenhuma`**:
 - Campo **vazio ou ausente** equivale a `nenhuma` (tolerância ao acervo legado — sem
   aviso). Conteúdo **irreconhecível** (prosa, ID fora do formato do
   `index-contract.md`) degrada: `WARNING nao-parseavel`, nunca ERROR, nunca aborta.
+  Acervo antigo com faixa, barra ou `;` no campo: `scripts/repair-artifacts.sh` reescreve
+  os casos de resposta única e lista o resto (4.530).
 - Variação inócua é tolerada: espaços, crase em volta do ID, negrito, CRLF/BOM.
 - Nos campos de cobertura do PLAN (`FRs cobertos`/`NFRs cobertos`), o bullet que carrega
   a lista inline (`- FR-001-001, FR-001-002`) e o bullet `- nenhuma` são variação inócua
@@ -116,7 +118,7 @@ nenhuma âncora continua matéria do `task-validator` (tolerância ao acervo leg
 ## §4. Invocação e saída
 
 ```
-scripts/graph.sh <dir-do-slug> [--check] [--stage=plan|tasks] [--format=tsv|mermaid|mermaid-comp|tables] [--plan MMM]
+scripts/graph.sh <dir-do-slug> [--check] [--stage=plan|tasks] [--format=tsv|mermaid|mermaid-comp|tables] [--plan MMM] [--titles]
 ```
 
 - `<dir-do-slug>` é o diretório **já resolvido** (`{docsRoot}/<slug>` — quem resolve
@@ -139,6 +141,16 @@ scripts/graph.sh <dir-do-slug> [--check] [--stage=plan|tasks] [--format=tsv|merm
   (`status=In Progress`) e vai até o próximo ` chave=` (espaço, minúsculas, `=`) ou o fim
   da coluna — leitor nenhum divide `attrs` por espaço. Chave nova entra nesta lista na
   mesma leva (4.517).
+- `--titles` (só com `--format=tsv`; uso com outro modo sai `2`) — emite aditivamente
+  linhas `title<TAB>TIPO<TAB>ID<TAB>arquivo<TAB>titulo` com o título do heading/bullet
+  de `SPEC`, `FEAT`, `FR`, `NFR`, `PLAN`, `COMP`, `DEC`, `TASK` e `BRIEF` (TABs
+  normalizados para espaço, UTF-8 íntegro em uma linha, ordenação determinística `LC_ALL=C`),
+  para leitores externos exibirem rótulos humanos sem parsear markdown e sem colidir com
+  a sintaxe `chave=valor` de `attrs`.
+  - O título é o resto da linha depois do ID e do separador (`:`, `-`, `—` ou `–`).
+  - Em `FR` e `NFR` é a **primeira linha** do requisito, com o marcador de prioridade
+    (`[MUST]`…); linha de continuação não entra.
+  - Nó sem título — `AC` sempre, heading só com o ID — não emite linha `title`.
 - `--check` emite achados: `SEVERIDADE<TAB>check<TAB>detalhe` (severidade em
   `{ERROR, WARNING, INFO}`).
 - `--format=mermaid` — flowchart das TASKs por wave (subgraph por wave, status no
